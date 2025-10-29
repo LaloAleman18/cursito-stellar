@@ -1,0 +1,150 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  passwordHash  String
+  displayName   String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  tokenAccounts TokenAccount[]
+  enrollments   Enrollment[]
+  certificates  Certificate[]
+  stakes        Stake[]
+  answers       Answer[]
+  modules       Module[]
+  bounties      Bounty[]        @relation("BountyCreator")
+  claimedBounties Bounty[]      @relation("BountyClaimant")
+  submissions   BountySubmission[]
+  reputationNfts ReputationNFT[]
+  coursesCreated Course[]
+}
+
+model TokenAccount {
+  id        String  @id @default(cuid())
+  userId    String
+  user      User    @relation(fields: [userId], references: [id])
+  symbol    String  // LEARN, EDU, USDC
+  balance   Decimal @default(0)
+  @@unique([userId, symbol])
+}
+
+model Course {
+  id            String   @id @default(cuid())
+  title         String
+  description   String
+  priceValue    Decimal  @default(0)
+  priceSymbol   String   // EDU or USDC
+  isPremium     Boolean  @default(false)
+  creatorId     String
+  creator       User     @relation(fields: [creatorId], references: [id])
+  createdAt     DateTime @default(now())
+  modules       Module[]
+  enrollments   Enrollment[]
+  certificates  Certificate[]
+  answers       Answer[]
+}
+
+model Module {
+  id          String   @id @default(cuid())
+  courseId    String
+  course      Course   @relation(fields: [courseId], references: [id])
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id])
+  title       String
+  kind        String   // lesson | quiz | game
+  content     String
+  approved    Boolean  @default(false)
+  rewardLearn Int      @default(0) // Learn-to-earn points for completion
+}
+
+model Enrollment {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  courseId   String
+  course     Course   @relation(fields: [courseId], references: [id])
+  completed  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
+
+model Certificate {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  courseId   String
+  course     Course   @relation(fields: [courseId], references: [id])
+  mintedAt   DateTime @default(now())
+  txHash     String
+}
+
+model Bounty {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  rewardValue Decimal
+  rewardSymbol String  // EDU or USDC
+  status      String   @default("open") // open | claimed | submitted | approved | paid | closed
+  creatorId   String
+  creator     User     @relation("BountyCreator", fields: [creatorId], references: [id])
+  claimantId  String?
+  claimant    User?    @relation("BountyClaimant", fields: [claimantId], references: [id])
+  createdAt   DateTime @default(now())
+  submissions BountySubmission[]
+}
+
+model BountySubmission {
+  id        String   @id @default(cuid())
+  bountyId  String
+  bounty    Bounty   @relation(fields: [bountyId], references: [id])
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  url       String
+  notes     String
+  status    String   @default("submitted") // submitted | accepted | rejected
+  createdAt DateTime @default(now())
+}
+
+model Answer {
+  id        String   @id @default(cuid())
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id])
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  content   String
+  accepted  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model ReputationNFT {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  tag       String   // e.g., courseId or skill tag like LANG_EN_ADV
+  createdAt DateTime @default(now())
+  @@unique([userId, tag])
+}
+
+model Stake {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  amount     Decimal
+  createdAt  DateTime @default(now())
+  active     Boolean  @default(true)
+}
+
+model Treasury {
+  id       Int     @id @default(1)
+  edu      Decimal @default(0)
+  usdc     Decimal @default(0)
+}
+
+

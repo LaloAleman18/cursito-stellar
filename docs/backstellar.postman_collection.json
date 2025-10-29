@@ -1,0 +1,203 @@
+{
+  "info": {
+    "name": "Backstellar API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register (student demo)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "http://localhost:4000/auth/register", "host": ["http://localhost:4000"], "path": ["auth","register"] },
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"password123\",\n  \"displayName\": \"Tester\"\n}" }
+          }
+        },
+        {
+          "name": "Login (student)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "http://localhost:4000/auth/login", "host": ["http://localhost:4000"], "path": ["auth","login"] },
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"student@example.com\",\n  \"password\": \"password123\"\n}" }
+          }
+        },
+        {
+          "name": "Login (creator)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "http://localhost:4000/auth/login", "host": ["http://localhost:4000"], "path": ["auth","login"] },
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"creator@example.com\",\n  \"password\": \"password123\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tokens",
+      "item": [
+        {
+          "name": "Balances",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": { "raw": "http://localhost:4000/tokens/balances", "host": ["http://localhost:4000"], "path": ["tokens","balances"] }
+          }
+        },
+        {
+          "name": "Faucet USDC",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "http://localhost:4000/tokens/faucet", "host": ["http://localhost:4000"], "path": ["tokens","faucet"] },
+            "body": { "mode": "raw", "raw": "{\n  \"symbol\": \"USDC\",\n  \"amount\": 20\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Courses",
+      "item": [
+        {
+          "name": "List",
+          "request": { "method": "GET", "url": { "raw": "http://localhost:4000/courses", "host": ["http://localhost:4000"], "path": ["courses"] } }
+        },
+        {
+          "name": "Purchase (seed-course)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": { "raw": "http://localhost:4000/courses/seed-course/purchase", "host": ["http://localhost:4000"], "path": ["courses","seed-course","purchase"] }
+          }
+        },
+        {
+          "name": "Complete (seed-course)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": { "raw": "http://localhost:4000/courses/seed-course/complete", "host": ["http://localhost:4000"], "path": ["courses","seed-course","complete"] }
+          }
+        },
+        {
+          "name": "Mint certificate (seed-course)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": { "raw": "http://localhost:4000/courses/seed-course/certificate/mint", "host": ["http://localhost:4000"], "path": ["courses","seed-course","certificate","mint"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Modules (Create-to-Earn)",
+      "item": [
+        {
+          "name": "Submit module (student)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "http://localhost:4000/modules/seed-course/submit", "host": ["http://localhost:4000"], "path": ["modules","seed-course","submit"] },
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Quiz nuevo\",\n  \"kind\": \"quiz\",\n  \"content\": \"...\",\n  \"rewardLearn\": 5\n}" }
+          }
+        },
+        {
+          "name": "Approve module (creator)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{creatorToken}}" } ],
+            "url": { "raw": "http://localhost:4000/modules/{{moduleId}}/approve", "host": ["http://localhost:4000"], "path": ["modules","{{moduleId}}","approve"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bounties (Work-to-Earn)",
+      "item": [
+        {
+          "name": "Create (creator)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{creatorToken}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "http://localhost:4000/bounties", "host": ["http://localhost:4000"], "path": ["bounties"] },
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Traducir\",\n  \"description\": \"ES->EN\",\n  \"rewardValue\": 5,\n  \"rewardSymbol\": \"EDU\"\n}" }
+          }
+        },
+        {
+          "name": "Claim (student)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": { "raw": "http://localhost:4000/bounties/{{bountyId}}/claim", "host": ["http://localhost:4000"], "path": ["bounties","{{bountyId}}","claim"] }
+          }
+        },
+        {
+          "name": "Submit (student)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "http://localhost:4000/bounties/{{bountyId}}/submit", "host": ["http://localhost:4000"], "path": ["bounties","{{bountyId}}","submit"] },
+            "body": { "mode": "raw", "raw": "{\n  \"url\": \"https://example.com/entrega\",\n  \"notes\": \"listo\"\n}" }
+          }
+        },
+        {
+          "name": "Approve (creator)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{creatorToken}}" } ],
+            "url": { "raw": "http://localhost:4000/bounties/{{bountyId}}/approve", "host": ["http://localhost:4000"], "path": ["bounties","{{bountyId}}","approve"] }
+          }
+        },
+        {
+          "name": "Pay (creator)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{creatorToken}}" } ],
+            "url": { "raw": "http://localhost:4000/bounties/{{bountyId}}/pay", "host": ["http://localhost:4000"], "path": ["bounties","{{bountyId}}","pay"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Staking / Treasury",
+      "item": [
+        {
+          "name": "Treasury (get)",
+          "request": { "method": "GET", "url": { "raw": "http://localhost:4000/staking/treasury", "host": ["http://localhost:4000"], "path": ["staking","treasury"] } }
+        },
+        {
+          "name": "Fund EDU (creator)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{creatorToken}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "http://localhost:4000/staking/treasury/fund", "host": ["http://localhost:4000"], "path": ["staking","treasury","fund"] },
+            "body": { "mode": "raw", "raw": "{\n  \"symbol\": \"EDU\",\n  \"amount\": 20\n}" }
+          }
+        },
+        {
+          "name": "Stake (student)",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "http://localhost:4000/staking/stake", "host": ["http://localhost:4000"], "path": ["staking","stake"] },
+            "body": { "mode": "raw", "raw": "{\n  \"amount\": 5\n}" }
+          }
+        },
+        {
+          "name": "Distribute rewards (creator)",
+          "request": { "method": "POST", "header": [ { "key": "Authorization", "value": "Bearer {{creatorToken}}" } ], "url": { "raw": "http://localhost:4000/staking/rewards/distribute", "host": ["http://localhost:4000"], "path": ["staking","rewards","distribute"] } }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "token", "value": "" },
+    { "key": "creatorToken", "value": "" },
+    { "key": "bountyId", "value": "" },
+    { "key": "moduleId", "value": "" }
+  ]
+}
+
+
